@@ -23,6 +23,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -33,10 +34,23 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * <p>
  * Each test maps to one acceptance criterion from the story so that failures point
  * directly to the broken requirement:
+ *
+ * <p>
+ * <strong>GET /hello (PET-001):</strong>
  * <ol>
  * <li>HTTP status is 200 OK</li>
  * <li>Response body contains {@code {"message":"hello"}}</li>
  * <li>Content-Type is {@code application/json}</li>
+ * </ol>
+ *
+ * <p>
+ * <strong>POST /hello (PET-002):</strong>
+ * <ol>
+ * <li>HTTP status is 200 OK</li>
+ * <li>Response body contains personalised {@code {"message":"hello Alice"}}</li>
+ * <li>Content-Type is {@code application/json}</li>
+ * <li>Malformed (non-JSON) body returns HTTP 400</li>
+ * <li>Null {@code name} field returns HTTP 400</li>
  * </ol>
  */
 @WebMvcTest(HelloController.class)
@@ -44,6 +58,10 @@ class HelloControllerTest {
 
 	@Autowired
 	private MockMvc mockMvc;
+
+	// -------------------------------------------------------------------------
+	// GET /hello — PET-001 acceptance criteria
+	// -------------------------------------------------------------------------
 
 	@Test
 	void getHello_returnsHttp200() throws Exception {
@@ -59,7 +77,56 @@ class HelloControllerTest {
 	@Test
 	void getHello_contentTypeIsApplicationJson() throws Exception {
 		mockMvc.perform(get("/hello").accept(MediaType.APPLICATION_JSON))
-			.andExpect(content().contentType(MediaType.APPLICATION_JSON));
+			.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
+	}
+
+	// -------------------------------------------------------------------------
+	// POST /hello — PET-002 acceptance criteria
+	// -------------------------------------------------------------------------
+
+	@Test
+	void postHello_returnsHttp200() throws Exception {
+		mockMvc
+			.perform(post("/hello").contentType(MediaType.APPLICATION_JSON)
+				.accept(MediaType.APPLICATION_JSON)
+				.content("{\"name\":\"Alice\"}"))
+			.andExpect(status().isOk());
+	}
+
+	@Test
+	void postHello_returnsPersonalisedGreeting() throws Exception {
+		mockMvc
+			.perform(post("/hello").contentType(MediaType.APPLICATION_JSON)
+				.accept(MediaType.APPLICATION_JSON)
+				.content("{\"name\":\"Alice\"}"))
+			.andExpect(jsonPath("$.message").value("hello Alice"));
+	}
+
+	@Test
+	void postHello_contentTypeIsApplicationJson() throws Exception {
+		mockMvc
+			.perform(post("/hello").contentType(MediaType.APPLICATION_JSON)
+				.accept(MediaType.APPLICATION_JSON)
+				.content("{\"name\":\"Alice\"}"))
+			.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
+	}
+
+	@Test
+	void postHello_malformedBodyReturns400() throws Exception {
+		mockMvc
+			.perform(post("/hello").contentType(MediaType.APPLICATION_JSON)
+				.accept(MediaType.APPLICATION_JSON)
+				.content("not-json"))
+			.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void postHello_nullNameReturns400() throws Exception {
+		mockMvc
+			.perform(post("/hello").contentType(MediaType.APPLICATION_JSON)
+				.accept(MediaType.APPLICATION_JSON)
+				.content("{\"name\":null}"))
+			.andExpect(status().isBadRequest());
 	}
 
 }

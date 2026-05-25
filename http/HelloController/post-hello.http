@@ -1,0 +1,27 @@
+### POST /hello — happy path: personalised greeting
+# Acceptance criterion: {"name": "Alice"} → {"message": "hello Alice"}, HTTP 200
+POST http://localhost:8080/hello
+Content-Type: application/json
+Accept: application/json
+
+{"name": "Alice"}
+
+### POST /hello — different name to confirm dynamic interpolation
+POST http://localhost:8080/hello
+Content-Type: application/json
+Accept: application/json
+
+{"name": "Bob"}
+
+### POST /hello — error: malformed (non-JSON) body → HTTP 400
+POST http://localhost:8080/hello
+Content-Type: application/json
+Accept: application/json
+
+not-json
+
+### POST /hello — error: missing Content-Type header → HTTP 415 Unsupported Media Type
+POST http://localhost:8080/hello
+Accept: application/json
+
+{"name": "Alice"}
