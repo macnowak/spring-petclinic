@@ -1,0 +1,5 @@
+### GET /hello — happy path: expect HTTP 200, Content-Type application/json, body {"message":"hello"}
+GET http://localhost:8080/hello
+Accept: application/json
+
+###
