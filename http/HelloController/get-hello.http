@@ -1,0 +1,10 @@
+### GET /hello — smoke-test: expect HTTP 200 with JSON body {"message":"hello"}
+GET http://localhost:8080/hello
+Accept: application/json
+
+###
+
+### GET /hello — no headers supplied: still expect HTTP 200 with correct body
+GET http://localhost:8080/hello
+
+###
