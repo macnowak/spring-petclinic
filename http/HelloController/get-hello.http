@@ -1,0 +1,18 @@
+### GET /hello — happy path: expect 200 OK with JSON greeting
+GET http://localhost:8080/hello
+Accept: application/json
+
+###
+
+### GET /hello — verify Content-Type is application/json (no Accept header)
+GET http://localhost:8080/hello
+
+###
+
+### GET /hello — wrong method: expect 405 Method Not Allowed
+POST http://localhost:8080/hello
+Content-Type: application/json
+
+{}
+
+###
