@@ -1,0 +1,38 @@
+### GET /hello — happy path: expect 200 OK with {"message":"hello"}
+GET http://localhost:8080/hello
+Accept: application/json
+
+###
+
+### GET /hello — 406 Not Acceptable: client requests text/xml
+GET http://localhost:8080/hello
+Accept: text/xml
+
+###
+
+### POST /hello — 405 Method Not Allowed
+POST http://localhost:8080/hello
+Content-Type: application/json
+
+{}
+
+###
+
+### PUT /hello — 405 Method Not Allowed
+PUT http://localhost:8080/hello
+Content-Type: application/json
+
+{}
+
+###
+
+### DELETE /hello — 405 Method Not Allowed
+DELETE http://localhost:8080/hello
+
+###
+
+### PATCH /hello — 405 Method Not Allowed
+PATCH http://localhost:8080/hello
+Content-Type: application/json
+
+{}
